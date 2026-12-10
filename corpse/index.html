@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exquisite Corpse · The Covered Eye</title>
+<style>@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-latin-400-normal.woff2) format("woff2");font-weight:400}@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-latin-700-normal.woff2) format("woff2");font-weight:700}</style>
+<style>
+/* VOICE  playful but exact: a parlour game played with an archive's categories
+   IDEA   the folded sheet of the exquisite corpse: three panels, each filled by a different hand
+   PICTURE the drawn figure itself, as large as the screen allows, with fold lines between its parts
+   COLOUR white paper, ink, one red pencil for folds and the draw button
+   TYPE   Plex Sans Condensed titles, Plex Sans body; LAYOUT figure | draw card, stacked under 860px */
+:root{color-scheme:light;--bg:#fff;--ink:#000;--mut:#555;--line:#000;--red:#000;--card:#f4f4f4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Courier Prime","Courier New",Courier,monospace;overflow-x:clip}
+h1,h2{font-family:inherit;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="fellfont">@font-face{font-family:"IM Fell SC";src:url(../fonts/im-fell-double-pica-sc-latin-400-normal.woff2) format("woff2");font-display:block}@font-face{font-family:"IM Fell";src:url(../fonts/im-fell-english-latin-400-normal.woff2) format("woff2");font-display:block}@font-face{font-family:"IM Fell";font-style:italic;src:url(../fonts/im-fell-english-latin-400-italic.woff2) format("woff2");font-display:block}html *{font-family:"IM Fell",Georgia,serif!important}h1,h2,h3,h4,.sub,.qs li,.kick,.defs b{font-family:"IM Fell SC",Georgia,serif!important;font-weight:400!important}.zh,.zh *{font-family:"Songti SC","STSong","Noto Serif SC",serif!important}</style>
+</head>
+<body>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:clamp(20px,3vw,48px);padding:0;align-items:start;max-width:1400px}
+.stage{position:sticky;top:0;height:100svh;min-height:420px}
+.stage canvas{width:100%;height:100%;display:block}
+.fold{stroke:var(--red);stroke-width:2;stroke-dasharray:10 8;opacity:.55}
+.card{display:grid;gap:18px;padding-top:6px}
+.card h1{font-size:clamp(32px,3.6vw,48px)}
+.lede{margin:10px 0 0;max-width:56ch}
+.draw{border-radius:0;font:700 16px/1 "Courier Prime",monospace;background:var(--red);color:#fff;border:0;padding:16px 26px;min-height:52px;cursor:pointer;justify-self:start}
+.draw:focus-visible,.re:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.draw:active{transform:translateY(1px)}
+.row{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.thumb{width:88px;height:88px;display:grid;place-items:center;overflow:hidden;background:var(--card)}.thumb .spr{max-height:88px}
+.seg{font-size:13px;color:var(--mut)}
+.code{font-weight:600;font-size:17px}
+.code span{font-weight:400}
+.ttl{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.re{border-radius:0;font:400 14px/1 "Courier Prime",monospace;background:none;color:var(--ink);border:1px solid var(--line);padding:10px 12px;min-height:44px;cursor:pointer;white-space:nowrap}
+.re:hover{border-color:var(--ink)}
+.how{font-size:14px;max-width:60ch}
+.how b{font-weight:600}
+.stage canvas{cursor:crosshair;touch-action:manipulation}
+.hl{fill:none;stroke:#2f5bff;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
+.pop{position:fixed;z-index:20;width:min(280px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 18px 50px rgba(0,0,0,.28),0 0 0 1px var(--line);padding:12px;display:none;pointer-events:none;font-size:13px}
+.pop.on{display:grid;gap:10px}
+.pop .frag{width:100%;aspect-ratio:1;background-repeat:no-repeat;background-color:var(--card);outline:2px solid #2f5bff}
+.pop .pr{position:relative;width:100%;background:var(--card)}
+.pop .pr .spr{width:100%!important}
+.pop .bx{position:absolute;border:1.5px solid #2f5bff}
+.pop .bx b{position:absolute;left:-1.5px;top:-1.5px;background:#2f5bff;color:#fff;font:400 11px/1.35 "Courier Prime",monospace;padding:0 4px;white-space:nowrap}
+.pop .cut{position:absolute;outline:2px dashed var(--ink);box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.pop .tags{display:flex;flex-wrap:wrap;gap:4px}
+.pop .tag{background:#2f5bff;color:#fff;padding:1px 6px;font-size:12px;white-space:nowrap}
+.pop .tag.none{background:none;color:var(--mut);border:1px dashed var(--line)}
+.pop .meta{color:var(--mut);line-height:1.4}
+.pop .meta strong{color:var(--ink);font-weight:600}
+.pop .two{display:block}
+@media(max-width:860px){.pop .pr{max-width:200px;margin:0 auto}.pop{max-height:48svh;overflow:auto;pointer-events:auto;cursor:pointer;left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static;height:68svh}}
+@media(max-width:420px){.row{grid-template-columns:64px minmax(0,1fr)}.thumb{width:64px;height:64px}.re{grid-column:1/-1}}
+</style>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;max-width:none;padding:0}
+.stage{position:relative;top:auto;width:100%;height:clamp(260px,calc(100svh - 290px),760px);min-height:0}
+.card{width:min(620px,100%);display:grid;gap:14px;justify-items:center;text-align:center;padding:6px 0 28px}
+.caps{display:grid;gap:2px;width:100%;justify-items:center}
+.cap{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:auto;max-width:100%;padding:6px 14px;font:inherit;font-size:13px;line-height:1.45;text-align:center}
+.cap .l1{display:inline}.cap b{font-weight:700}
+.cap .v,.cap .src{transition:opacity .6s ease}
+.cap:not(.open) .v,.cap:not(.open) .src{opacity:0}
+.cap .fold{display:inline-block;width:11em;border-top:1px dashed currentColor;vertical-align:middle;margin-left:.6em;opacity:.45}
+.cap.open .fold{display:none}
+.cap .v{display:none}.cap.open .v{display:inline}
+.cap .src{display:block;color:var(--mut);font-style:italic;min-height:1.45em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cap .rd{margin-left:.8em;font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;opacity:0;transition:opacity .2s}
+.cap.open:hover .rd,.cap.open:focus-visible .rd{opacity:1}
+.cap:hover{background:var(--card)}
+.cap:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.draw{padding:13px 22px;min-height:46px;font-size:15px;justify-self:center}
+.how{display:none}
+@media(hover:none){.cap.open .rd{opacity:.7}}
+@media(max-width:860px){.stage{height:min(62svh,620px)}.pop{left:12px!important}}
+.caps{width:min(560px,100%);justify-items:stretch;gap:2px}
+.cap{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;text-align:left;width:100%;padding:5px 10px}
+.cap .th{width:56px;height:56px;display:grid;place-items:center;border:1px dashed rgba(0,0,0,.3);transition:border-color .6s}
+.cap .th img{max-width:56px;max-height:56px;display:block;opacity:0;transition:opacity .6s}
+.cap.open .th{border-color:transparent}.cap.open .th img{opacity:1}
+.cap .tx{display:block;min-width:0}
+@media(max-width:480px){.cap{grid-template-columns:52px minmax(0,1fr);gap:12px}.cap .th{width:52px;height:52px}.cap .th img{max-width:52px;max-height:52px}}
+</style>
+<style>
+/* three columns side by side: captions | figure | the print */
+@media(min-width:861px){
+.wrap{grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(230px,270px)!important;grid-template-areas:"card stage pop";column-gap:clamp(16px,2.4vw,36px)!important;align-items:stretch;height:100svh;padding:0!important}
+.card{grid-area:card;align-self:center;justify-items:stretch!important;text-align:left!important;width:auto!important;padding:0!important}
+.card .draw{justify-self:start}
+.caps{width:100%!important}
+.cap{padding:5px 0!important}
+.stage{grid-area:stage;height:100svh!important}
+.pop>.meta:last-child{display:none}
+.pop .meta{line-height:1.35}
+.pop .tags{gap:3px}
+.pop .tag{font-size:11px;padding:0 5px}
+.pop{grid-area:pop;position:static!important;align-self:center;font-size:12px!important;gap:8px!important;width:auto!important;max-height:100svh;overflow:hidden;box-shadow:none!important;border-left:1px solid #000;padding:0 0 0 18px!important;pointer-events:auto!important}
+}
+</style>
+<style>@media(min-width:861px){.wrap{margin-left:auto!important;margin-right:auto!important;grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(260px,310px)!important}.card{padding-left:40px!important}.pop{font-size:13.5px!important}.pop .tag{font-size:12.5px!important}}</style>
+<main class="wrap">
+  <div class="stage" id="stage" aria-live="polite"><canvas id="fig" role="img" aria-label="The drawn figure"></canvas></div>
+  <div class="pop" id="pop" aria-hidden="true"></div>
+  <section class="card">
+    <div id="rows" class="caps"></div>
+    <button class="draw" id="draw" type="button">Draw a body</button>
+    <p class="how mut" id="how"></p>
+  </section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const CATS={head:['31A3191','31A244','31A247'],body:['31A2512','31A2516','31A2511'],legs:['31A26211','31A27112','31A2331']};
+const ZH={'31A3191':'blindfold','31A244':'head bent forward','31A247':'looking back over the shoulder','31A2512':'arm stretched forward','31A2516':'hands or arms held in front of the body','31A2511':'arm raised','31A26211':'one leg forward, walking','31A27112':'running','31A2331':'kneeling on both knees'};
+const SEGZ={head:'Head｜how it looks',body:'Body｜what the hands do',legs:'Legs｜where it goes, how it stands'};
+const GAP=90; let M=[],cur={},POS={},PR={};const PC={};
+fetch('pieces.json').then(r=>r.json()).then(j=>{for(const k in j){const [sg,id]=k.split('_');PC[id+sg]=j[k]}}).catch(()=>{});const loadP=()=>{};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function sprite(i,w,fit){const d=PR[i];if(!d||!d.s)return `<div style="width:${w}px;height:${w}px;background:var(--card)"></div>`;const [n,x,y,tw,th]=d.s;
+  const W=fit?Math.min(w,w*tw/th):w;   // percentages keep the sprite right at any rendered width
+  return `<div class="spr" style="width:${W}px;aspect-ratio:${tw}/${th};background-image:url(sheets/s${n}.jpg);background-size:${2160/tw*100}% ${2520/th*100}%;background-position:${x/(2160-tw)*100}% ${y/(2520-th)*100}%"></div>`}
+function drawSeg(seg){const cat=pick(CATS[seg]);const opts=M.filter(m=>m.seg===seg&&m.cat===cat);return opts.length?pick(opts):pick(M.filter(m=>m.seg===seg))}
+const COLL={'Berlin, Staatliche Museen zu Berlin - Preußischer Kulturbesitz, Nationalgalerie':'Nationalgalerie, Berlin','Städel Museum, Frankfurt am Main':'Städel Museum, Frankfurt',
+ 'Hamburg, Museum für Kunst und Gewerbe Hamburg, Photographische Sammlung':'MKG Hamburg','Braunschweig, Herzog Anton Ulrich-Museum, Kupferstichkabinett':'Herzog Anton Ulrich-Museum, Braunschweig',
+ 'Hamburg, Hamburger Kunsthalle, Kupferstichkabinett':'Hamburger Kunsthalle','Ort unbekannt, private Sammlung':'private collection','Nürnberg, Germanisches Nationalmuseum, Graphische Sammlung':'Germanisches Nationalmuseum, Nuremberg',
+ 'Nürnberg, Germanisches Nationalmuseum':'Germanisches Nationalmuseum, Nuremberg','Köln, Wallraf-Richartz-Museum & Fondation Corboud, Graphische Sammlung':'Wallraf-Richartz-Museum, Cologne',
+ 'Frankfurt (Main), Städelsches Kunstinstitut und Städtische Galerie, Graphische Sammlung':'Städel Museum, Frankfurt','Berlin, Deutsches Historisches Museum, Plakate':'Deutsches Historisches Museum, Berlin',
+ 'Chatsworth House, private Sammlung, Trustees of the Chatsworth Settlement':'Chatsworth House'};const coll=c=>COLL[c]||c;
+function jitter(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return ((h%61)-30)*1.5}
+
+// ---- moving pieces: each piece is cut from its layer and drawn on a canvas; on a draw the old pieces fly off,
+// the new ones gather from all sides (big pieces first), and once in place every piece floats a little
+const cv=$('fig'),ctx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SEG_T=RM?0:[1.3,2.6],POP=RM?.001:.09,WITHER_T=RM?0:.6,WITHER_DUR=RM?.001:.08,MOVE_DUR=RM?.001:.8,FLOAT=RM?0:1.2,LIFT=1.6,BLUE='#2f5bff';
+const IMG={},GEN={head:0,body:0,legs:0},ORD={legs:0,body:1,head:2},rnd=(a,b)=>a+Math.random()*(b-a),T=()=>performance.now()/1000;
+const back=u=>{const c=1.5,v=u-1;return 1+(c+1)*v*v*v+c*v*v};
+let PIECES=[],LEAV=[],BB=null,HL=null,VIEW=null,lastBB='';const OLDORIG={},REV={head:0,body:0,legs:0};
+function img(m){if(!IMG[m.file]){const i=new Image();i.src=m.file;IMG[m.file]=(i.decode?i.decode():new Promise(r=>i.onload=r)).then(()=>i,()=>i)}return IMG[m.file]}
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,W=Math.round(r.width*d),H=Math.round(r.height*d);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  if(!BB)return VIEW={s:1,ox:0,oy:0,w:r.width,h:r.height,d};
+  const pad=40,bw=BB[2]-BB[0]+2*pad,bh=BB[3]-BB[1]+2*pad,s=Math.min(r.width/bw,r.height/bh);
+  return VIEW={s,ox:(r.width-bw*s)/2-(BB[0]-pad)*s,oy:(r.height-bh*s)/2-(BB[1]-pad)*s,w:r.width,h:r.height,d}}
+function base(p,V){return p.leave?[p.lw,p.lh,p.lx,p.ly]:[p.ww*V.s,p.wh*V.s,V.ox+p.wx*V.s,V.oy+p.wy*V.s]}
+function state(p,t,V){const [bw,bh,tx,ty]=base(p,V),u=p.dur?(t-p.t0)/p.dur:1;
+  if(p.mode==='wither'){if(u<=0)return [tx,ty,1,0,1];if(u>=1)return [tx,ty,0,0,0];
+    const sc=1-u;return [tx+bw*(1-sc)/2,ty+bh*(1-sc)/2,sc,0,1]}
+  if(u>=1){const f=FLOAT*Math.min(1,t-p.t0-p.dur);return [tx+f*Math.sin(t*p.fq*6.283+p.ph),ty+f*Math.cos(t*p.fq*5.1+p.ph*1.7),1,0,1]}
+  if(p.mode==='grow'){if(u<=0)return [tx,ty,0,0,0];return [tx,ty,.6+.4*(1-(1-u)**2),0,1]}
+  if(u<=0)return [p.fx,p.fy,p.fs,0,p.fal];const e=1-(1-u)**3;
+  return [p.fx+(tx-p.fx)*e,p.fy+(ty-p.fy)*e,p.fs+(1-p.fs)*e,0,p.fal+(1-p.fal)*e]}
+function pivot(p,ox,oy,bw,bh,tx,ty){const dx=ox-(tx+bw/2),dy=oy-(ty+bh/2),n=Math.abs(dx)+Math.abs(dy)+1e-6;
+  p.px=.5+.5*Math.max(-1,Math.min(1,1.4*dx/n));p.py=.5+.5*Math.max(-1,Math.min(1,1.4*dy/n));return Math.hypot(dx,dy)}
+function eden(out,ox,oy,V){   // place pieces one at a time, each next to one already placed (random among the touching ones)
+  const n=out.length,R=out.map(p=>[V.ox+p.wx*V.s,V.oy+p.wy*V.s,p.ww*V.s,p.wh*V.s]);if(!n)return [];
+  const ws=R.map(r=>r[2]).sort((a,b)=>a-b),tol=ws[n>>1]*.45+1.5,md=new Array(n).fill(Infinity),done=new Array(n).fill(false),order=[];
+  const ed=(a,b)=>Math.hypot(Math.max(0,Math.max(a[0],b[0])-Math.min(a[0]+a[2],b[0]+b[2])),Math.max(0,Math.max(a[1],b[1])-Math.min(a[1]+a[3],b[1]+b[3])));
+  let i=0,bd=Infinity;R.forEach((r,j)=>{const d=Math.hypot(r[0]+r[2]/2-ox,r[1]+r[3]/2-oy);if(d<bd){bd=d;i=j}});
+  for(let step=0;step<n;step++){done[i]=true;order.push(i);
+    for(let j=0;j<n;j++)if(!done[j]){const d=ed(R[i],R[j]);if(d<md[j])md[j]=d}
+    const c=[];let best=-1;for(let j=0;j<n;j++)if(!done[j]){if(md[j]<=tol)c.push(j);if(best<0||md[j]<md[best])best=j}
+    i=c.length?c[Math.floor(Math.random()*c.length)]:best;if(i<0)break}
+  return order}
+function origin(s,V){const m=cur[s];return [V.ox+(POS[s][0]+m.anchor[0])*V.s,V.oy+(POS[s][1]+m.anchor[1])*V.s]}
+function restage(fresh){
+  const key=BB.join(',');if(!fresh.length&&key===lastBB)return;lastBB=key;
+  const t=T(),V=fit(),prev={},old={};for(const x of fresh)REV[x]=Infinity;LEAV=LEAV.filter(p=>t<p.t0+p.dur);
+  for(const p of PIECES){const st=state(p,t,V);
+    if(fresh.includes(p.seg)){const [bw,bh,tx,ty]=base(p,V);(old[p.seg]=old[p.seg]||[]).push(p);
+      Object.assign(p,{lw:bw,lh:bh,lx:st[0],ly:st[1],leave:true,mode:'wither'})}
+    else prev[p.seg+p.k]={st,w:base(p,V)[0]}}
+  for(const s in old){const ps=old[s],o=OLDORIG[s]||[V.w/2,V.h/2],d=ps.map(p=>pivot(p,o[0],o[1],p.lw,p.lh,p.lx,p.ly)),mx=Math.max(1,...d);
+    ps.forEach((p,i)=>{p.t0=t+Math.random()*WITHER_T;p.dur=WITHER_DUR;LEAV.push(p)})}
+  PIECES=PIECES.filter(p=>!p.leave);
+  const wait=Object.keys(old).length?WITHER_T*.7:0,turn=['head','body','legs'].filter(x=>fresh.includes(x)),dur={},ready={};
+  const segT=n=>Math.min(SEG_T[1],Math.max(SEG_T[0],n/120));
+  const startOf=s=>{let t0=0;for(const x of turn){if(x===s)return t0;t0+=dur[x]??segT((PC[cur[x].id+cur[x].seg]||[]).length)}return 0};
+  for(const s of ['head','body','legs']){const m=cur[s],g=++GEN[s],isNew=fresh.includes(s);
+    img(m).then(im=>{if(g!==GEN[s])return;const ps=PC[m.id+m.seg]||[],iw=im.naturalWidth,ih=im.naturalHeight,t=T(),V=fit(),out=[];
+      const [ox,oy]=origin(s,V);OLDORIG[s]=[ox,oy];
+      ps.forEach((q,k)=>{const sx=Math.max(0,q[0]),sy=Math.max(0,q[1]),sw=Math.min(iw,q[0]+q[2])-sx,sh=Math.min(ih,q[1]+q[3])-sy;if(sw<=0||sh<=0)return;
+        const p={im,seg:s,k,q,sx,sy,sw,sh,wx:POS[s][0]+sx,wy:POS[s][1]+sy,ww:sw,wh:sh,ph:rnd(0,6.283),fq:rnd(.25,.6),leave:false},o=prev[s+k];
+        if(isNew||!o){p.mode='grow';0}
+        else Object.assign(p,{mode:'slide',fx:o.st[0],fy:o.st[1],fs:o.st[2]*o.w/Math.max(.01,sw*V.s),fal:o.st[4],t0:t+rnd(0,.1),dur:MOVE_DUR});
+        out.push(p)});
+      const gs=out.filter(p=>p.mode==='grow'),ord=eden(gs,ox,oy,V),D=segT(gs.length),st=t+wait+startOf(s);dur[s]=D;if(isNew)REV[s]=st+D;
+      ord.forEach((j,r)=>{const p=gs[j];p.t0=st+r/Math.max(1,gs.length)*D+rnd(0,.012);p.dur=POP});
+      PIECES=PIECES.filter(p=>p.seg!==s).concat(out).sort((a,b)=>ORD[a.seg]-ORD[b.seg]||a.k-b.k)})}}
+function paint(p,st,V){const [bw,bh]=base(p,V),[x,y,sc,an,al]=st;if(al<=.01)return;const d=V.d,c=Math.cos(an)*d,sn=Math.sin(an)*d,w=bw*sc,h=bh*sc;
+  ctx.globalAlpha=Math.min(1,al);ctx.setTransform(c,sn,-sn,c,(x+bw/2)*d,(y+bh/2)*d);ctx.drawImage(p.im,p.sx,p.sy,p.sw,p.sh,-w/2,-h/2,w,h)}
+function frame(){const V=fit(),t=T();document.querySelectorAll('.cap').forEach(c=>c.classList.toggle('open',t>=REV[c.dataset.re]));ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  LEAV=LEAV.filter(p=>t<p.t0+p.dur);for(const p of LEAV)paint(p,state(p,t,V),V);
+  for(const p of PIECES)paint(p,state(p,t,V),V);
+  if(HL&&PIECES.includes(HL)){const st=state(HL,t,V);if(st[4]>.9){const [bw,bh]=base(HL,V),d=V.d,w=bw*LIFT,h=bh*LIFT,x=st[0]+bw/2-w/2,y=st[1]+bh/2-h/2;
+    ctx.globalAlpha=1;ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#fff';ctx.fillRect(x-4,y-4,w+8,h+8);
+    ctx.drawImage(HL.im,HL.sx,HL.sy,HL.sw,HL.sh,x,y,w,h);ctx.strokeStyle=BLUE;ctx.lineWidth=3;ctx.strokeRect(x-4,y-4,w+8,h+8)}}
+  ctx.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function render(fresh){
+  const h=cur.head,b=cur.body,l=cur.legs,dx1=jitter(b.id),dx2=jitter(l.id);
+  const P={head:[-h.anchor[0],-h.anchor[1]],body:[dx1-b.anchor[0],GAP-b.anchor[1]]};
+  const hip=[P.body[0]+b.hip[0],P.body[1]+b.hip[1]];P.legs=[hip[0]+dx2-dx1-l.anchor[0],hip[1]+GAP-l.anchor[1]];
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const s of ['head','body','legs']){const m=cur[s],p=P[s];x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]+m.w);y1=Math.max(y1,p[1]+m.h)}
+  POS=P;BB=[x0,y0,x1,y1];restage(fresh);
+  $('rows').innerHTML=['head','body','legs'].map(s=>{const m=cur[s];return `<button class="cap${T()>=REV[s]?' open':''}" type="button" data-re="${s}" aria-label="Redraw the ${s}">
+    <span class="th"><img src="thumbs/${s}_${m.id}.webp" alt="" loading="lazy"></span><span class="tx"><span class="l1"><b>${s[0].toUpperCase()+s.slice(1)}</b> <span class="v">${esc(m.cat)} ${esc(ZH[m.cat])}</span><span class="fold" aria-hidden="true"></span><span class="rd">redraw</span></span>
+    <span class="src">${esc(m.title||'Untitled')}${m.collection?', '+esc(coll(m.collection)):''}</span></span></button>`}).join('');
+  try{history.replaceState(null,'','#'+['head','body','legs'].map(s=>cur[s].id).join('-'))}catch(e){}
+}
+function all(){cur={head:drawSeg('head'),body:drawSeg('body'),legs:drawSeg('legs')};render(['head','body','legs'])}
+$('draw').addEventListener('click',()=>{hide();all()});
+const pop=$('pop'),fig=$('fig');
+function hit(e){
+  const r=cv.getBoundingClientRect(),V=VIEW||fit(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  for(let i=PIECES.length-1;i>=0;i--){const p=PIECES[i],x=V.ox+p.wx*V.s,y=V.oy+p.wy*V.s;if(T()<p.t0)continue;
+    if(mx>=x&&mx<x+p.ww*V.s&&my>=y&&my<y+p.wh*V.s)return {s:p.seg,m:cur[p.seg],p:p.q,o:p}}
+  return null}
+let last=null;
+function hide(){pop.classList.remove('on');HL=null;last=null}
+function show(e,r){
+  const {s,m,p}=r;HL=r.o;
+  if(last!==p){last=p;const d=PR[p[4]]||{w:1,h:1,det:[]},pc=(v,t)=>(v/t*100).toFixed(3)+'%',k=120/Math.max(p[2],p[3]);
+    const boxes=d.det.map(b=>`<div class="bx" style="left:${pc(b[2],d.w)};top:${pc(b[3],d.h)};width:${pc(b[4]-b[2],d.w)};height:${pc(b[5]-b[3],d.h)}"><b>${esc(b[0])} ${b[1].toFixed(2)}</b></div>`).join('');
+    const tags=d.det.length?d.det.map(b=>`<span class="tag">${esc(b[0])} ${b[1].toFixed(2)}</span>`).join(''):'<span class="tag none">nothing above 0.5</span>';
+    pop.innerHTML=`<div class="two">
+      <div class="meta"><strong>${esc(SEGZ[s].split('｜')[0])} · ${esc(m.cat)} ${esc(ZH[m.cat])}</strong><br>Cut from an image in the same category${p[5]?' (mirrored)':''}:<br><strong>${esc(d.t||'Untitled')}</strong>${d.c?'<br>'+esc(d.c):''}<br>ICARUS ${esc(p[4])}</div></div>
+      <div class="pr">${sprite(p[4],256).replace('class="spr"','class="spr"')}${boxes}</div>
+      <div class="tags">${tags}</div><div class="meta">Blue boxes: what YOLOE-26 detects in the print.${matchMedia('(max-width:860px)').matches?' Tap to close.':''}</div>`}
+  pop.classList.add('on');
+  if(matchMedia('(min-width:861px)').matches){   // sit beside the figure, never on it
+    // keep the card within the figure area: fixed width, and the print shrinks so the card is never taller than the figure
+    const sr={height:Math.min(innerHeight-24,(document.querySelector('.card').offsetHeight||320)*1.35)},prb=pop.querySelector('.pr');
+    if(prb){prb.style.width='';prb.style.margin='';const maxH=sr.height-8;if(pop.offsetHeight>maxH){const ph=prb.offsetHeight,allow=Math.max(130,maxH-(pop.offsetHeight-ph));prb.style.width=Math.floor(prb.offsetWidth*allow/ph)+'px';prb.style.margin='0 auto'}}
+    if(getComputedStyle(pop).position==='static'){pop.style.left='';pop.style.top='';return}
+    const W=pop.offsetWidth,H=pop.offsetHeight;const cr=fig.getBoundingClientRect(),V=VIEW||fit(),L=cr.left+V.ox+BB[0]*V.s,R=cr.left+V.ox+BB[2]*V.s;
+    let x=R+18;if(x+W>innerWidth-12)x=L-18-W;if(x<12)x=Math.min(innerWidth-W-12,e.clientX+24);
+    const y=Math.max(12,Math.min(innerHeight-H-12,e.clientY-H/2));pop.style.left=x+'px';pop.style.top=y+'px'}
+}
+fig.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=hit(e);if(r)show(e,r)});
+fig.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()});
+fig.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const r=hit(e);r?show(e,r):hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+pop.addEventListener('click',hide);
+$('rows').addEventListener('click',e=>{const c=e.target.closest('[data-re]'),s=c?.dataset.re;if(!s||!c.classList.contains('open'))return;hide();let m;do{m=drawSeg(s)}while(M.filter(x=>x.seg===s).length>1&&m.id===cur[s].id);cur[s]=m;render([s])});
+fetch('prints.json').then(r=>r.json()).then(j=>{PR=j;if(cur.head)render([])}).catch(()=>{});
+fetch('manifest.json').then(r=>r.json()).then(j=>{M=j.filter(m=>m.seg!=='body'||m.hip);
+  const n=s=>M.filter(m=>m.seg===s).length;
+  $('how').innerHTML=`${n('head')} heads × ${n('body')} bodies × ${n('legs')} legs, ${(n('head')*n('body')*n('legs')).toLocaleString('en')} possible bodies. Click a caption to redraw that part; hover over a piece to see the print it came from.`;
+  const ids=(location.hash||'').slice(1).split('-'),by=(s,i)=>M.find(m=>m.seg===s&&m.id===i);
+  if(ids.length===3&&by('head',ids[0])&&by('body',ids[1])&&by('legs',ids[2])){cur={head:by('head',ids[0]),body:by('body',ids[1]),legs:by('legs',ids[2])};render(['head','body','legs'])}else all();
+}).catch(()=>{$('rows').innerHTML='<p>The layers did not load. Please reload the page.</p>'});
+}
+</script>
+</body>
+</html>

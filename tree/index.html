@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iconclass tree</title>
+<style>
+@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal}
+@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-latin-700-italic.woff2) format("woff2");font-weight:700;font-style:italic}
+
+/* VOICE  quiet, exact; the tree is the subject, the prints only light it up
+   IDEA   the Iconclass notation drawn as a radial family tree down to the last digit, every code our 37 prints carry
+   PICTURE black field; a radial dendrogram of 824 notation nodes, leaves on the outer ring; each print, shown large at left, lights its paths from the centre to its leaves and leaves a trace, so the branches thicken with use
+   COLOUR black, grey ink for unused branches, warm white for the print being read, bone for the accumulated trace
+   TYPE   IBM Plex Mono for notation, Noto Sans SC for the few names
+   LAYOUT 16:9 stage: print and its codes on the left, tree on the right; strip of 37 prints and controls under it */
+:root{color-scheme:dark;--ink:#ece9e2;--mute:#8d8a84;--hi:#fff6df}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000;color:var(--ink)}
+body{font:15px/1.55 "Courier Prime","Courier New",monospace;overflow-x:clip}
+.band{padding-left:max(3vw,14px);padding-right:max(3vw,14px);max-width:1560px;margin:0 auto}
+header{padding-top:clamp(18px,2.4vw,30px);padding-bottom:10px}
+h1{font-size:clamp(26px,3vw,38px);line-height:1.1;margin:0}
+.sub{color:var(--mute);font-size:15px;margin:6px 0 0;max-width:960px}
+.wrap{overflow-x:auto}
+#stage{position:relative;width:100%;min-width:900px;aspect-ratio:16/9;background:#000;overflow:hidden;container-type:inline-size}
+#left{position:absolute;left:2.6%;top:5%;width:33%;bottom:5%;display:flex;flex-direction:column}
+#pic{flex:0 0 auto;height:56%;display:flex;align-items:flex-end;justify-content:flex-start}
+#pic img{width:100%;height:100%;object-fit:contain;object-position:left bottom;transition:opacity .25s}
+#cap{margin-top:1.6cqw;font-size:1.45cqw;line-height:1.3;min-height:2.2em}
+#cap .m{font-family:"Courier Prime","Courier New",monospace;color:var(--hi);margin-right:.4em}
+#cap small{display:block;color:var(--mute);font-size:.72em;margin-top:.2em}
+#codes{margin-top:.9cqw;font:.82cqw/1.55 "Courier Prime","Courier New",monospace;color:#b9b4aa;overflow:hidden;flex:1;column-gap:1.2cqw}
+#codes span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#codes b{color:var(--hi);font-weight:500;margin-right:.6em}
+#treebox{position:absolute;right:0;top:0;height:100%;aspect-ratio:1/1}
+#tree{width:100%;height:100%;display:block;touch-action:none}
+#tree text{font-family:"Courier Prime","Courier New",monospace}
+#tree .zh{font-family:"Courier Prime",monospace}
+#tree .e{fill:none;stroke-linecap:round}
+#tree .h{fill:none;stroke:var(--hi);stroke-width:3;stroke-linecap:round;opacity:0;transition:opacity .25s}
+#tree .h.on{opacity:1}
+#tree .lf{transition:r .3s,fill .3s}
+#tree .nd{cursor:pointer}
+#tree .tb{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .35s,transform .35s;cursor:pointer}
+#tree .tb.rd{opacity:1}
+#tree .tb rect{fill:none;stroke:none}
+#tree .tb.cur{transform:scale(2.6)}
+#tree .tb.cur rect{stroke:var(--hi);stroke-width:.5}
+#tree .tb.dim{opacity:.35}
+#tip{position:absolute;pointer-events:none;background:rgba(10,10,9,.94);border:1px solid #3a3835;padding:6px 9px;font-size:13px;max-width:320px;display:none;z-index:5}
+#tip code{color:var(--hi);display:block;font-size:13px}
+#tip span{color:var(--mute);font-family:"Courier Prime","Courier New",monospace;font-size:12px}
+#cnt{position:absolute;right:1.6%;bottom:3%;font:1cqw "Courier Prime","Courier New",monospace;color:var(--mute);text-align:right}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px}
+.bt{appearance:none;border:1px solid #3d3b37;background:#0d0d0c;color:var(--ink);font:14px "Courier Prime","Courier New",monospace;padding:8px 14px;min-height:44px;cursor:pointer;border-radius:2px}
+.bt:hover{border-color:var(--mute)}
+.bt:focus-visible,.th:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#status{color:var(--mute);font-size:14px}
+.strip{display:flex;gap:5px;overflow-x:auto;padding:12px 0 30px}
+.th{flex:none;appearance:none;border:2px solid transparent;background:#111;padding:1px;cursor:pointer;width:50px;color:var(--mute);font:11px "Courier Prime","Courier New",monospace}
+.th img{display:block;width:44px;height:44px;object-fit:cover}
+.th[aria-current=true]{border-color:var(--hi);color:var(--hi)}
+body.rec header,body.rec .ctl,body.rec .strip{display:none}
+body.rec .band{padding:0;max-width:none}
+body.rec #stage{min-width:0}
+@media(prefers-reduced-motion:reduce){#tree .h,#pic img,#tree .tb{transition:none}}
+svg text{font-family:"Courier Prime","Courier New",monospace}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+
+<div class="band"><div class="wrap"><div id="stage">
+  <div id="left"><div id="pic"></div><div id="cap"></div><div id="codes"></div></div>
+  <div id="treebox"><svg id="tree" viewBox="0 0 1600 1600" aria-label="Iconclass tree"></svg></div>
+  <div id="cnt"></div><div id="tip"></div>
+</div></div>
+  <div class="ctl"><button class="bt" id="play">▶ read one by one</button><button class="bt" id="all">all traces</button><button class="bt" id="zin" aria-label="zoom in">＋</button><button class="bt" id="zout" aria-label="zoom out">－</button><button class="bt" id="zreset">reset</button><span id="status">Drag to pan, scroll to zoom. Hover a node for its code; click it to see which images pass through.</span></div>
+  <nav class="strip" id="strip" aria-label="images"></nav>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=800,SC=(520-150)/(560-150),svg=$('tree'),TB={};let NT=32,D,N={},cnt={},run=null,cur=null,vb=[0,0,1600,1600],read=new Set();
+const pt=(a,r)=>{const t=a*Math.PI/180;return [C+r*Math.cos(t),C+r*Math.sin(t)]};
+function edge(n){const [x2,y2]=pt(n.a,n.r);if(!n.p)return `M${C} ${C}L${x2} ${y2}`;const p=N[n.p],[x0,y0]=pt(p.a,p.r),[x1,y1]=pt(n.a,p.r);
+  const large=Math.abs(n.a-p.a)>180?1:0,sweep=n.a>p.a?1:0;return Math.abs(n.a-p.a)<.01?`M${x0} ${y0}L${x2} ${y2}`:`M${x0} ${y0}A${p.r} ${p.r} 0 ${large} ${sweep} ${x1} ${y1}L${x2} ${y2}`}
+const SH=(n,k)=>{let t=(n.en||'').split(/[;(:]/)[0].trim();return t.length>k?t.slice(0,k-1)+'…':t};
+function build(){D.nodes.forEach(n=>{n.r=150+(n.r-150)*SC;N[n.id]=n});const DT=2*Math.PI/D.N,END={};let e='',h='',lab='',nd='',tb='';
+  // leaves first so division labels can sit outside their stacks
+  const DIV=[],rk=m=>m.leaf&&m.n.length?0:1,order=[...D.nodes].sort((a,b)=>rk(a)-rk(b));
+  for(const n of order){const has=n.n.length>0,d=edge(n);
+    e+=`<path class="e" id="e${esc(n.id)}" d="${d}" stroke="${has?'#2e2d2a':'#1a1918'}" stroke-width="${has?.9:.6}"/>`;
+    h+=`<path class="h" data-id="${esc(n.id)}" d="${d}"/>`;
+    const [x,y]=pt(n.a,n.r);
+    if(n.leaf&&has){const fl=((n.a%360)+360)%360,flip=fl>90&&fl<270,t=n.a*Math.PI/180,f=Math.abs(Math.cos(t))+Math.abs(Math.sin(t));let r=n.r+6;
+      for(const k of n.n){const w=r*DT*.92,sz=w/f,[cx,cy]=pt(n.a,r+w/2);
+        tb+=`<g class="tb" data-n="${k}" data-leaf="${esc(n.id)}"><image href="img/t${k}.jpg" x="${(cx-sz/2).toFixed(2)}" y="${(cy-sz/2).toFixed(2)}" width="${sz.toFixed(2)}" height="${sz.toFixed(2)}" preserveAspectRatio="xMidYMid slice"/><rect x="${(cx-sz/2).toFixed(2)}" y="${(cy-sz/2).toFixed(2)}" width="${sz.toFixed(2)}" height="${sz.toFixed(2)}"/></g>`;r+=w+.6}
+      END[n.id]=r+3+6.3*n.id.length;const [lx,ly]=pt(n.a,r+3);
+      lab+=`<text x="${lx}" y="${ly}" font-size="10.5" fill="#77736c" dominant-baseline="central" text-anchor="${flip?'end':'start'}" transform="rotate(${flip?n.a+180:n.a} ${lx} ${ly})">${esc(n.id)}</text>`;
+      nd+=`<circle class="lf nd" data-id="${esc(n.id)}" cx="${x}" cy="${y}" r="2.6" fill="#4a4844"/>`}
+    else if(has){nd+=`<circle class="nd" data-id="${esc(n.id)}" cx="${x}" cy="${y}" r="${n.d===1?7:n.d===2?4.5:3}" fill="${n.d<=2?'#bdb6a6':'#5a5751'}"/>`}
+    if(n.d===1)DIV.push(n);
+    if(n.d===2&&has){const [tx,ty]=pt(n.a,n.r+16),fl=((n.a%360)+360)%360,flip=fl>90&&fl<270;lab+=`<text x="${tx}" y="${ty}" font-size="15" font-weight="500" fill="#d8d2c6" dominant-baseline="central" text-anchor="${flip?'end':'start'}" transform="rotate(${flip?n.a+180:n.a} ${tx} ${ty})">${esc(n.id)} <tspan class="zh" font-size="13" font-weight="400" fill="#8d8a84">${esc(SH(n,26))}</tspan></text>`}
+    if(n.d===3&&has&&!n.leaf){const [tx,ty]=pt(n.a,n.r+9),fl=((n.a%360)+360)%360,flip=fl>90&&fl<270;lab+=`<text x="${tx}" y="${ty}" font-size="10.5" fill="#9a958c" dominant-baseline="central" text-anchor="${flip?'end':'start'}" transform="rotate(${flip?n.a+180:n.a} ${tx} ${ty})">${esc(n.id)}</text>`}}
+  for(const n of DIV){const has=n.n.length>0,[x,y]=pt(n.a,n.r);const ls=D.nodes.filter(m=>m.leaf&&m.id[0]===n.id&&m.n.length).map(m=>m.a);const step=360/D.N;let a0=ls.length?Math.min(...ls)-step*.4:n.a-step*.5,a1=ls.length?Math.max(...ls)+step*.4:n.a+step*.5;
+      const ends=D.nodes.filter(m=>m.leaf&&m.n.length&&m.n.length<15&&(x=>x>a0-5&&x<a1+5)(m.a+360*Math.round((a0-m.a)/360))).map(m=>END[m.id]),RA=Math.max(560,...ends)+16+(has?0:30),[p0x,p0y]=pt(a0,RA),[p1x,p1y]=pt(a1,RA);lab+=`<path d="M${p0x} ${p0y}A${RA} ${RA} 0 ${a1-a0>180?1:0} 1 ${p1x} ${p1y}" fill="none" stroke="${has?'#5a5751':'#262523'}" stroke-width="2.5"/>`;
+      let am=(a0+a1)/2;if(!has){const nb=DIV.find(m=>m!==n&&m.n.length&&Math.abs(m.a-n.a)<6);if(nb)am+=n.a<nb.a?-4:4}const [tx,ty]=pt(am,RA+30),c=Math.cos(am*Math.PI/180),anc=c>.25?'start':c<-.25?'end':'middle';
+      lab+=`<text x="${tx}" y="${ty+8}" font-size="${has?26:17}" font-weight="500" text-anchor="${anc}" fill="${has?'#ece9e2':'#55524d'}">${esc(n.id)} <tspan class="zh" font-size="${has?17:13}" font-weight="400" fill="${has?'#a39e95':'#55524d'}">${esc(SH(n,30))}</tspan></text>`;
+      if(!has){nd+=`<circle cx="${x}" cy="${y}" r="4" fill="#262523"/>`}}
+  svg.innerHTML=`<g id="ge">${e}</g><g id="gh">${h}</g><g>${nd}</g><g pointer-events="none">${lab}</g><g id="gt">${tb}</g>`;
+  svg.querySelectorAll('.tb').forEach(g=>{(TB[g.dataset.n]=TB[g.dataset.n]||[]).push(g)});
+  $('strip').innerHTML=Object.keys(D.titles).sort().map(n=>`<button class="th" data-n="${n}" aria-label="${esc(n+' '+D.titles[n])}"><img src="img/t${n}.jpg" alt="">${n}</button>`).join('')}
+function paint(){for(const n of D.nodes){if(!n.n.length)continue;const k=cnt[n.id]||0,el=document.getElementById('e'+n.id),f=k/NT;
+  const g=Math.pow(f,.6);el.setAttribute('stroke',k?`rgb(${Math.round(70+150*g)},${Math.round(67+144*g)},${Math.round(62+128*g)})`:'#2e2d2a');el.setAttribute('stroke-width',(0.9+6*Math.pow(f,.75)).toFixed(2))}
+  svg.querySelectorAll('.lf').forEach(c=>{const k=cnt[c.dataset.id]||0;c.setAttribute('r',(2.2+Math.sqrt(k)*1.3).toFixed(1));c.setAttribute('fill',k?(k>2?'#e6dfd0':'#9d978b'):'#4a4844')})}
+function thumbs(n,sel){svg.querySelectorAll('.tb').forEach(g=>{const k=g.dataset.n;g.classList.toggle('rd',read.has(k)||k===n);g.classList.toggle('cur',k===n);g.classList.toggle('dim',!!sel&&!sel.has(k)&&read.has(k))});
+  if(n)(TB[n]||[]).forEach(g=>g.parentNode.appendChild(g))}
+function light(n){const s=new Set(n?D.paths[n]:[]);svg.querySelectorAll('.h').forEach(p=>p.classList.toggle('on',s.has(p.dataset.id)))}
+function show(n){cur=n;light(n);thumbs(n);document.querySelectorAll('.th').forEach(b=>b.setAttribute('aria-current',String(b.dataset.n===n)));
+  if(!n){$('pic').innerHTML='';$('cap').innerHTML='';$('codes').innerHTML='';return}
+  $('pic').innerHTML=`<img src="img/${esc(n)}.jpg" alt="">`;const cs=D.codes[n];
+  $('cap').innerHTML=`<span class="m">${esc(n)}</span>${esc(D.titles[n])}<small>${cs.length} codes · ${D.paths[n].length} nodes lit</small>`;
+  $('codes').style.columnCount=cs.length>18?2:1;
+  $('codes').innerHTML=cs.map(c=>`<span><b>${esc(c)}</b>${esc((N[c]||{}).en||'')}</span>`).join('')}
+function nodeInfo(id){const n=N[id];if(!n)return;cur=null;light(null);thumbs(null,new Set(n.n));
+  const s=new Set();D.nodes.forEach(m=>{if(m.id===id||m.id.startsWith(id))0});
+  $('pic').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:.4cqw;align-content:flex-end;height:100%">${n.n.map(k=>`<img src="img/t${k}.jpg" alt="" style="width:4.4cqw;height:4.4cqw;object-fit:cover">`).join('')}</div>`;
+  $('cap').innerHTML=`<span class="m">${esc(id)}</span>${esc(n.en)}<small></small><small>${n.n.length} images pass here</small>`;$('codes').innerHTML='';
+  svg.querySelectorAll('.h').forEach(p=>{const pid=p.dataset.id;let on=false,x=N[id];while(x){if(x.id===pid){on=true;break}x=N[x.p]}p.classList.toggle('on',on)})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function play(rec){const my={};run=my;$('play').textContent='⏸ pause';cnt={};read=new Set();paint();show(null);await wait(rec?1200:400);
+  for(const n of Object.keys(D.titles).sort()){if(run!==my)return;show(n);await wait(rec?520:450);if(run!==my)return;D.paths[n].forEach(id=>cnt[id]=(cnt[id]||0)+1);read.add(n);paint();
+    $('cnt').textContent=`${Object.keys(D.titles).sort().indexOf(n)+1} / ${NT}`;await wait(rec?700:620)}
+  if(run!==my)return;show(null);$('cap').innerHTML=`${NT} images<small>${Object.keys(cnt).length} nodes passed; the thicker the branch, the more images pass through it</small>`;
+  if(rec)await tour();run=null;$('play').textContent='▶ read one by one';document.title='done'}
+function fly(to,ms){const fr=[...vb];return new Promise(res=>{const t0=performance.now();(function st(t){const u=Math.min(1,(t-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;vb=fr.map((v,i)=>v+(to[i]-v)*e);setVB();u<1?requestAnimationFrame(st):res()})(t0)})}
+function at(a,r,w){const [x,y]=pt(a,r);return [x-w/2,y-w/2,w,w]}
+async function tour(){await wait(1500);
+  for(const [id,r,w,cap] of [['31A3191',650,300],['45C15(BOW)',585,260],['92D18(BOW)',585,260]]){const n=N[id];
+    nodeInfo(id);await fly(at(n.a,r,w),2200);await wait(2800)}
+  thumbs(null);light(null);$('pic').innerHTML='';
+  $('cap').innerHTML=`${NT} images<small>${Object.keys(cnt).length} nodes passed; the thicker the branch, the more images pass through it</small>`;await fly([0,0,1600,1600],2000);await wait(2500)}
+function all(){run=null;$('play').textContent='▶ read one by one';cnt={};read=new Set(Object.keys(D.titles));Object.values(D.paths).forEach(ps=>ps.forEach(id=>cnt[id]=(cnt[id]||0)+1));paint();show(null);$('cnt').textContent=NT+' / '+NT;
+  $('cap').innerHTML=`${NT} images<small>${Object.keys(cnt).length} nodes passed; the thicker the branch, the more images pass through it</small>`}
+$('play').onclick=()=>{if(run){run=null;$('play').textContent='▶ read one by one'}else play(false)};$('all').onclick=all;
+$('strip').addEventListener('click',e=>{const b=e.target.closest('.th');if(b){run=null;$('play').textContent='▶ read one by one';show(b.dataset.n)}});
+// tooltip + click
+const tip=$('tip'),stage=$('stage');
+svg.addEventListener('pointermove',e=>{const b=stage.getBoundingClientRect(),g=e.target.closest('.tb');
+  if(g&&!drag&&g.classList.contains('rd')){tip.innerHTML=`<code>${esc(g.dataset.n)}</code><span>${esc(D.titles[g.dataset.n])}</span><br><span>${esc(g.dataset.leaf)}</span>`;tip.style.display='block';tip.style.left=Math.min(e.clientX-b.left+14,b.width-330)+'px';tip.style.top=(e.clientY-b.top+14)+'px';return}
+  const c=e.target.closest('.nd');if(!c||drag){tip.style.display='none';return}const n=N[c.dataset.id];
+  tip.innerHTML=`<code>${esc(n.id)}</code><span>${esc(n.en)}</span><br><span>${n.n.length} images</span>`;tip.style.display='block';
+  tip.style.left=Math.min(e.clientX-b.left+14,b.width-330)+'px';tip.style.top=(e.clientY-b.top+14)+'px'});
+svg.addEventListener('pointerleave',()=>tip.style.display='none');
+// zoom/pan
+function setVB(){svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '))}
+function zoom(k,cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2){const w=Math.min(1600,Math.max(120,vb[2]*k));vb=[cx-(cx-vb[0])*w/vb[2],cy-(cy-vb[1])*w/vb[3],w,w];setVB()}
+$('zin').onclick=()=>zoom(.7);$('zout').onclick=()=>zoom(1/.7);$('zreset').onclick=()=>{vb=[0,0,1600,1600];setVB()};
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),cx=vb[0]+(e.clientX-r.left)/r.width*vb[2],cy=vb[1]+(e.clientY-r.top)/r.height*vb[3];zoom(e.deltaY>0?1.15:1/1.15,cx,cy)},{passive:false});
+let drag=null;svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:[...vb],moved:false}});
+addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),dx=(e.clientX-drag.x)/r.width*vb[2],dy=(e.clientY-drag.y)/r.height*vb[3];if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4)drag.moved=true;vb=[drag.vb[0]-dx,drag.vb[1]-dy,vb[2],vb[3]];setVB()});
+addEventListener('pointerup',e=>{if(drag&&!drag.moved){const g=e.target.closest&&e.target.closest('.tb.rd');if(g){run=null;show(g.dataset.n)}else{const c=e.target.closest&&e.target.closest('.nd');if(c){run=null;nodeInfo(c.dataset.id)}}}drag=null});
+fetch('ddata.json').then(r=>r.json()).then(j=>{D=j;NT=Object.keys(D.titles).length;build();if(location.hash==='#rec'){document.body.classList.add('rec');paint();setTimeout(()=>play(true),400)}else all()}).catch(()=>{$('status').textContent='Data did not load; please refresh.'});
+}
+</script>
+</body>
+</html>

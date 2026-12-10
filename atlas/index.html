@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas</title>
+<style>
+@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
+@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal}
+@font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+:root{color-scheme:light;--bg:#fff;--ink:#000;--mute:#777;--line:#000;--paper:#ece9e2}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{display:flow-root}
+body{font:13px/1.5 "Courier Prime","Courier New",monospace}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:0;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.lab{color:var(--mute);margin-right:4px;min-width:70px}
+.sep{width:14px}
+.sw{width:18px;height:18px;padding:0;border:1px solid #000}
+.sw[aria-pressed=true]{outline:1px solid var(--ink);outline-offset:2px;background:inherit}
+#tip{color:var(--mute);margin-left:6px}
+#panel{position:relative;width:100%;aspect-ratio:1600/1130;background:#151412;border:1px solid #23211e;user-select:none;-webkit-user-select:none;overflow:hidden;margin-top:6px}
+#panel.slipmode{cursor:copy}
+.kwb{margin:2px 0 0;min-height:22px}
+.row2{display:flex;gap:28px;align-items:flex-start;margin-top:10px}
+.row2 .side{flex:0 0 340px;width:340px;overflow:hidden}
+.pager{display:flex;gap:8px;align-items:center;margin:4px 0 0}
+.pager button{padding:1px 8px;font-size:12px}
+.pager span{color:var(--mute);font-size:12px}
+.row2 .side .gp{margin-top:0}
+.row2 #panel{flex:none;margin-top:0}
+.row2 .under{margin-top:14px;min-height:118px}
+.gp{margin:10px 0 0;border-top:1px solid #000;padding-top:8px}
+.gph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gph #gN{min-width:96px}
+.gby{color:var(--mute);margin-left:auto}
+#gT{font-size:15px;margin:8px 0 0;min-height:24px;max-width:900px}
+#gX{font-size:13px;line-height:1.6;margin:10px 0 4px;max-width:900px}
+.pic.dim{opacity:.16}
+.pic{transition:opacity .35s}
+#pop{position:absolute;z-index:9000;background:#fff;color:#000;border:1px solid #000;padding:12px 14px 14px;box-sizing:content-box;box-shadow:0 8px 30px rgba(0,0,0,.35);display:none}
+#pop img{display:block;margin:22px 0 10px;cursor:default}
+#pop .px{position:absolute;right:6px;top:6px;border:1px solid #000;width:26px;height:26px;padding:0;line-height:22px;font-size:16px;background:#fff;color:#000}
+#pop .pt{font-style:italic}
+#pop a{color:#000}
+#pop .pm{color:var(--mute)}
+.tray{position:absolute;left:0;right:0;top:86.73%;border-top:1px solid #3a3733;pointer-events:none}
+.pic{position:absolute;touch-action:none;cursor:grab;box-shadow:0 3px 8px rgba(0,0,0,.65);outline:1px solid transparent;outline-offset:2px;background:#222}
+.pic.drag{cursor:grabbing;box-shadow:0 12px 26px rgba(0,0,0,.8)}
+.pic.sel{outline-color:var(--paper)}
+.pic.inthread{outline:2px solid var(--tc)}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pic .no{position:absolute;left:0;bottom:0;background:var(--paper);color:#111;font-size:10px;line-height:1;padding:3px 4px;pointer-events:none}
+.rz{position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;background:var(--paper);cursor:nwse-resize;touch-action:none;opacity:0}
+.pic:hover .rz,.pic.sel .rz{opacity:1}
+#threads{position:absolute;inset:0;width:100%;height:100%;z-index:5000;pointer-events:none}
+#threads path.hit{pointer-events:stroke;stroke:transparent;stroke-width:16;fill:none;cursor:pointer}
+#threads path.v{fill:none;stroke-linecap:square}
+.slip{position:absolute;z-index:6000;background:var(--paper);color:#111;font-size:12px;line-height:1.3;padding:3px 20px 3px 7px;max-width:260px;cursor:grab;touch-action:none;white-space:pre-wrap}
+.slip .x{position:absolute;right:1px;top:0;border:0;background:none;color:#555;font-size:13px;line-height:1;padding:3px 4px}
+.slip input{font:12px "Courier Prime",monospace;border:0;background:#fff;color:#111;width:190px;padding:1px}
+.under{display:block;margin-top:12px;max-width:640px}
+.tlist{list-style:none;margin:0;padding:0}
+.tlist li{display:flex;gap:8px;align-items:center;padding:3px 0;border-top:1px solid #000}
+.tlist li span{flex:1}
+.tlist i{display:inline-block;width:14px;height:4px;flex:none;outline:1px solid #000}
+.tlist button{padding:1px 7px;font-size:12px}
+#info{color:var(--ink)}
+#info .t{font-style:italic}
+#info a{color:var(--ink)}
+#info .m{color:var(--mute)}
+h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+</style>
+<style id="fellfont">@font-face{font-family:"IM Fell SC";src:url(../fonts/im-fell-double-pica-sc-latin-400-normal.woff2) format("woff2");font-display:block}@font-face{font-family:"IM Fell";src:url(../fonts/im-fell-english-latin-400-normal.woff2) format("woff2");font-display:block}@font-face{font-family:"IM Fell";font-style:italic;src:url(../fonts/im-fell-english-latin-400-italic.woff2) format("woff2");font-display:block}html *{font-family:"IM Fell",Georgia,serif!important}h1,h2,h3,h4,.sub,.qs li,.kick,.defs b{font-family:"IM Fell SC",Georgia,serif!important;font-weight:400!important}.zh,.zh *{font-family:"Songti SC","STSong","Noto Serif SC",serif!important}</style>
+</head>
+<body>
+<div class="bar"><span class="lab">Panels</span><span id="reads" class="bar" style="margin:0"></span></div>
+<div class="bar">
+ <span class="lab">Edit</span>
+ <button type="button" data-mode="move" aria-pressed="true">move</button>
+ 
+ <button type="button" data-mode="slip" aria-pressed="false">note</button>
+ <span id="swatches" hidden></span>
+ <button type="button" id="done" hidden></button>
+ <button type="button" id="cancel" hidden>cancel</button>
+ <span class="sep"></span>
+ <button type="button" id="undo">undo</button>
+ <button type="button" id="clearT" hidden></button>
+ <button type="button" id="scatter">scatter</button>
+ <button type="button" id="reset">reset</button>
+ <span id="tip"></span>
+</div>
+<div class="bar kwb"><span class="lab">Keywords</span><span id="kw"></span></div>
+<div class="gp" id="gp"><div class="gph"><span class="lab">Pathway</span><span id="gN"></span><button type="button" id="gPrev">previous</button><button type="button" id="gNext">next</button><button type="button" id="gAll">whole panel</button><button type="button" id="gStart">guided pathway</button><span class="gby">Guide: the author</span></div><p id="gT"></p><p id="gX"></p><div class="pager" id="pgr" hidden><button type="button" id="pP" aria-label="previous page">&lsaquo;</button><span id="pN"></span><button type="button" id="pX2" aria-label="next page">&rsaquo;</button></div></div>
+<div id="panel" aria-label="Atlas panel"><div class="tray"></div><svg id="threads" viewBox="0 0 1600 1130" preserveAspectRatio="none"></svg></div>
+<div class="under">
+ <div id="thr" hidden><p id="tnone"></p><ul class="tlist" id="tlist"></ul></div>
+ <div><h3>Selected</h3><div id="info"><span class="m">Click an image to select it. Drag the corner square to resize.</span></div></div>
+</div>
+<div id="pop" role="dialog"><button type="button" class="px" id="pX" aria-label="close">&times;</button><div id="pB"></div></div>
+<script>
+{
+const DATA={"S":{"01":[218,407],"02":[198,100],"03":[657,900],"04":[900,683],"05":[650,467],"07":[202,122],"09":[204,166],"10":[198,271],"11":[320,400],"12":[377,285],"14":[400,294],"15":[318,400],"17":[492,795],"18":[717,575],"19":[900,680],"20":[270,170],"21":[213,290],"22":[197,193],"23":[233,305],"24":[263,284],"25":[315,315],"26":[203,115],"27":[215,322],"28":[203,126],"29":[280,472],"30":[626,900],"31":[276,414],"32":[217,130],"33":[274,413],"34":[160,116],"36":[237,290],"37":[661,900]},"POS":{"03":[40,40,150,205],"01":[205,40,100,187],"02":[322,40,210,106],"05":[322,160,210,151],"10":[205,240,100,137],"15":[612,40,120,151],"11":[612,205,120,150],"31":[1060,40,110,165],"12":[1330,40,220,166],"04":[40,420,230,175],"18":[290,390,190,152],"17":[492,390,95,154],"09":[290,568,150,122],"07":[40,612,170,103],"14":[452,575,135,99],"19":[612,388,380,287],"21":[1020,390,110,150],"22":[1145,390,140,137],"29":[1300,375,100,169],"23":[1420,375,125,164],"24":[1125,555,150,162],"30":[40,760,190,273],"20":[250,745,210,132],"28":[475,745,190,118],"27":[250,895,110,165],"25":[375,895,150,150],"32":[540,885,150,90],"26":[540,1000,170,96],"37":[730,750,170,231],"36":[915,760,140,171],"33":[1090,770,125,188],"34":[1240,800,210,152]},"D":{"05":["Amant, in his dream, arrives at a walled Garden of Love guarded by Hate, Perfidy and Viciousness (4th of 4)","","","http://manuscripts.kb.nl/search/images_text/extended/page/1798/titleImage/*"],"01":["In simulachrum Spei.","","","http://emblematica.library.illinois.edu/detail/emblem/A34b078"],"02":["Contre les astrologues.","","","http://emblematica.library.illinois.edu/detail/emblem/FCGa071"],"03":["Das Gesicht","Ridinger, Johann Elias","1718–1767","http://www.virtuelles-kupferstichkabinett.de/de/?action=detail_view&id=27631"],"04":["Deucalion und Pyrrha.","Solis, Virgil","1551–1562","http://www.virtuelles-kupferstichkabinett.de/de/?action=detail_view&id=44730"],"07":["Fortune mendiante.","","","http://emblematica.library.illinois.edu/detail/emblem/FCGa088"],"09":["IN SENATUM BONI PRINCIPIS.","","","http://emblematica.library.illinois.edu/detail/emblem/A15a143"],"10":["Sculptor ut è quovis simulacrum fi","","","http://emblematica.library.illinois.edu/detail/emblem/FLPb078"],"11":["DISCIPLINÆ ANIMVS ATTENTVS.","","","http://emblematica.library.illinois.edu/detail/emblem/va1612022"],"12":["Die Lügen","","","http://emblematica.library.illinois.edu/detail/emblem/E033173"],"14":["Unschuld.","","","http://emblematica.library.illinois.edu/detail/emblem/E000980"],"15":["VIRTVTI SAPIENTIA COMES.","","","http://emblematica.library.illinois.edu/detail/emblem/va1612005"],"17":["Book 4, 18","","","http://manuscripts.kb.nl/search/images_text/extended/page/1579/titleImage/*"],"18":["Book 5, 14","","","http://manuscripts.kb.nl/search/images_text/extended/page/1589/titleImage/*"],"19":["Iusticia","Bruegel, Pieter d. Ä. | Galle, Philips | Cock, Hieronymus","1559","http://www.virtuelles-kupferstichkabinett.de/de/?action=detail_view&id=64320"],"20":["DE MORTE ET AMORE.","","","http://emblematica.library.illinois.edu/detail/emblem/A34a066"],"21":["God gy weet myn onwysheyd, en myn misdaden en syn voor u niet verborgen. Ps. 68. 6.","","","http://emblematica.library.illinois.edu/detail/emblem/E022329"],"22":["","","","http://emblematica.library.illinois.edu/detail/emblem/E003843"],"23":["Victoria amoris.","","","http://emblematica.library.illinois.edu/detail/emblem/ad1628016"],"24":["Men kan geen twee Heeren dienen.","","","http://emblematica.library.illinois.edu/detail/emblem/ho1709028"],"25":["When the Eyes are Won, Love is Begun.","","","http://emblematica.library.illinois.edu/detail/emblem/E019366"],"26":["Amour accompagnée de Vertu.","","","http://emblematica.library.illinois.edu/detail/emblem/FCGa090"],"27":["In formosam fato praereptam.","","","http://emblematica.library.illinois.edu/detail/emblem/A34b066"],"28":["Experience aulcunesfoys dangereuse.","","","http://emblematica.library.illinois.edu/detail/emblem/FCGa050"],"29":["O GOtt du erkennest meine Thorheit, und meine Sünden sind dir nicht verborgen. Psalm. 68.","","","http://emblematica.library.illinois.edu/detail/emblem/E002210"],"30":["Von der blinden gefencknüsz des sünders","Wechtlin, Hans I","1501–1526","http://www.virtuelles-kupferstichkabinett.de/de/?action=detail_view&id=4869"],"31":["Ich will aufstehen, und in der Stadt umgehen auf der Gassen und Strassen, und suchen den meine Seele liebet.","","","http://emblematica.library.illinois.edu/detail/emblem/E002234"],"32":["Du feu d'amour","","","http://emblematica.library.illinois.edu/detail/emblem/FCGb025"],"33":["Schauen ist mir nicht genug, Höher geht der Liebe Flug.","","","http://emblematica.library.illinois.edu/detail/emblem/E002301"],"34":["Nil spectasse dapes nil deglutisse","","","http://emblematica.library.illinois.edu/detail/emblem/FBEa007"],"36":["Landstreicher.","","","http://emblematica.library.illinois.edu/detail/emblem/E041164"],"37":["Die Allegorie der Medizin ein Füllhorn haltend umgeben von Kindern und dem Tod","Berth, Gotthilf Christian | Meil, Johann Wilhelm","1768","http://www.virtuelles-kupferstichkabinett.de/de/?action=detail_view&id=36793"]},"R":{"p0":["The whole panel",[["15",40,30,140],["11",195,30,140],["14",40,280,200],["10",350,30,140],["26",505,42,200],["12",700,255,150],["01",760,30,90],["02",860,30,220],["34",860,192,200],["03",1100,30,170],["05",1290,30,200],["31",1500,30,90],["32",1290,230,200],["33",1300,405,110],["24",1430,405,140],["19",620,418,360],["30",300,305,120],["17",450,355,110],["18",40,505,200],["07",260,555,200],["04",40,755,220],["09",1010,430,200],["29",1230,642,100],["21",1350,642,110],["22",1480,655,110],["37",280,792,110],["36",400,792,130],["27",540,780,100],["20",660,830,220],["25",900,805,140],["28",1060,855,200],["23",1280,880,120]],[["I · a band over the eyes",1,["04","30","18","19","07","17"]],["I · eyes closed by choice",1,["19","09","29","21","22"]],["I · blind Cupid",1,["20","25","28","23"]],["I · earthly and divine love",1,["23","21"]],["II · reading the sky, reading the hand",2,["01","02","03"]],["II · the eye on another body",2,["03","34","32"]],["II · looking through",2,["05","12","31"]],["II · beyond looking",2,["31","33","24"]],["III · the made image",3,["12","10","26"]],["III · virtue given a body",3,["15","11","14"]],["III · death given a body",3,["37","36","27","20"]],["IV · one plate, three languages",0,["21","22","29"]],["IV · from Cupid's band to Divine Love's hand",0,["20","25","28","23","21"]]]],"p1":["I · The covered eye",[["19",560,300,460],["30",60,60,180],["18",280,80,230],["07",80,380,230],["17",350,330,140],["04",60,600,260],["09",1080,70,220],["21",1330,60,150],["29",1130,300,120],["22",1330,300,170],["20",380,720,240],["25",660,700,170],["28",870,720,230],["23",1140,680,160]],[["a band over the eyes",1,["04","30","18","19","07","17"]],["eyes closed by choice",0,["19","09","29","21","22"]],["blind Cupid",2,["20","25","28","23"]],["earthly and divine love",5,["23","21"]]]],"p2":["II · Looking toward the unseen",[["03",640,200,300],["01",80,60,140],["02",250,80,320],["05",1020,80,300],["31",1350,80,170],["12",1040,340,260],["34",160,420,300],["32",300,700,300],["33",1365,365,155]],[["reading the sky, reading the hand",1,["01","02","03"]],["the eye on another body",0,["03","34","32"]],["looking through",2,["05","12","31"]],["beyond looking",3,["31","33"]]]],"p3":["III · A body for the invisible",[["10",680,180,260],["26",1000,120,320],["12",1000,340,280],["15",80,60,200],["11",300,60,200],["14",160,360,300],["17",520,600,140],["37",720,600,180],["36",940,620,190],["27",1170,600,150],["20",1350,640,220]],[["the made image",1,["12","10","26"]],["virtue given a body",0,["15","11","14"]],["death given a body",2,["37","36","27","20"]]]],"p5":["IV · Afterlife",[["21",120,80,220],["22",380,100,260],["29",680,60,190],["25",1240,140,200],["20",1180,520,300],["28",820,560,280],["23",470,500,170]],[["one plate, three languages",0,["21","22","29"]],["from Cupid's band to Divine Love's hand",2,["20","25","28","23","21"]]]]},"K":{"p0":"blindfold · eyes closed · the gaze · a body for the unseen · death","p1":"blindfold · hand over the eyes · Justice · Fortune · Cupid · Divine Love","p2":"looking up · stars · the palm · gate · veil · curtain","p3":"sculptor · statue · Minerva · Virtue · Death","p5":"one plate, three languages · Cupid's band · Divine Love's hand"},"G":{"p1":[["Justice, blindfolded, at the centre.",["19"],[]],["A band over the eyes, imposed: the sinner, the condemned, Fortune.",["04","30","18","19","07","17"],[0]],["Eyes closed by choice: the judge, Divine Love.",["19","09","29","21","22"],[1]],["Cupid is blind too.",["20","25","28","23"],[2]],["Blind earthly love falls; divine love covers its own eyes.",["23","21"],[3]]],"p2":[["Sight: an old woman reads a young woman's palm.",["03"],[]],["Looking up, reading the sky, reading the hand.",["01","02","03"],[0]],["The meaning of things.",["03","34","32"],[1]],["What is sought remains hidden.",["05","12","31"],[2]],["Looking is not enough.",["31","33"],[3]]],"p3":[["A sculptor carves a figure.",["10"],[]],["The made image.",["12","10","26"],[0]],["Virtue, wisdom and fortune given a body.",["15","11","14","17"],[1]],["Death given a body.",["37","36","27","20"],[2]]],"p5":[["One plate, three languages.",["21","22","29"],[0]],["Cupid's band passes on, until Divine Love covers its own eyes.",["20","25","28","23","21"],[1]]]},"X":{"p1":"The panel begins with Justice (19): Bruegel's Iusticia, blindfolded, surrounded by the machinery of punishment. From her, the panel unfolds in two directions. To the left, the blindfold is forced on: the bound sinner of Wechtlin's woodcut (30), the condemned man kneeling before his execution (18), Fortune reduced to a blind beggar (07), and blind Fortune again, turning her wheel at a distance (17). Here, blindness is punishment, the condition of those who cannot know their own fate. Deucalion and Pyrrha (04) cast stones behind them; here, blindness becomes an act of creation. To the right, the eyes are closed by choice. Alciato's judge (09) keeps his eyes shut so as not to be swayed, and in the three editions of Hugo's emblem (21, 22, 29) Divine Love covers its own eyes before the folly of the soul. Below runs blind Cupid (20, 25, 28, 23). Where fallen Cupid (23) meets the covered face of Divine Love (21), the gesture is almost the same, yet it is defeated on one side and revered on the other.","p2":"This panel opens the eye and turns it toward what lies beyond its reach. At the centre is Sight itself (03): Ridinger's Das Gesicht, in which a young woman holds a mirror while an old woman in spectacles reads her palm; here the eye of the body meets the eye of foresight. To the upper left, the gaze rises toward higher things: Hope looks up to heaven (01), and an astrologer points to the stars (02). Below, the gaze falls on the meaning of things: on a feast that is only looked at, never tasted (34), for to know a thing, looking alone is not enough; and on the look that kindles the fire of love (32). To the right, what is sought remains hidden (05, 12, 31, 33). The panel shows that looking alone cannot give the whole of a thing.","p3":"In this panel, what cannot be seen is given a body by human hands. At the centre a sculptor carves a figure (10); the emblem holds that a divine image can be carved out of any material. Close by stand made images: Love and Virtue as two statues in an empty colonnade (26), and a sheet of ovals taken to represent Lie (12). To the left, the virtues take human form and act. Wisdom, armed as Minerva, accompanies Virtue (15) and stands over the vices sprawled at her feet (11). Innocence is besieged by the Judge, Avarice, Persecution and Envy, while Justice watches from above (14). Felicity sits in her enclosed garden as blind Fortune turns her wheel (17). Along the bottom, Death too receives a body: as a skeleton (37), dancing with the vagrant (36), stooping over a fallen beauty (27), and trading arrows with Cupid (20).","p5":"This panel traces how compositions and gestures survive from one work to another. Across the top, a single composition travels through three languages: Hugo's emblem of Divine Love covering its eyes beside the soul in a fool's cap, in Dutch (21), French (22) and German (29). The figures hardly change; the verses beneath them do. Below, what survives is not a composition but a gesture. Blindfolded Cupid is passed down the line: from Alciato's exchange of arrows between Love and Death (20), to Cupid triumphant on a lion (25), to a figure who unties the blindfold and is lost the moment he can see (28), to blindfolded Cupid fallen at the feet of Divine Love (23). The line ends with Divine Love covering its own eyes (21). The blindfold that once marked the blindness of desire became the chosen blindness of mercy. In Warburg's terms, the form has its Nachleben."}};
+const MODE=new URLSearchParams(location.search).get("mode")||"read";
+const S=DATA.S,POS=DATA.POS,D=DATA.D,K=MODE==="open"?{}:(DATA.K||{}),GP=MODE==="open"?{}:(DATA.G||{});
+let path=null;
+const R=Object.fromEntries(Object.entries(DATA.R).filter(([k])=>MODE==="tour"?true:MODE==="open"?k==="p0":k!=="p0"));
+const FIRST=Object.keys(R)[0];
+
+const COL=["#ece9e2","#c8402f","#d1a63a","#5fa9b8","#86ad6c","#a98ad0"];
+const W0=1600,H0=1130,KEY="stu-atlas-v12-"+MODE;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const panel=$("panel"),svg=$("threads");
+const ids=Object.keys(S).sort();
+const ar=n=>S[n][1]/S[n][0];
+function initial(){const items={};ids.forEach((n,i)=>{const p=POS[n];items[n]=[p[0],p[1],p[2],i+1]});return{items,threads:[],slips:[],read:null}}
+let st=initial(),undo=[],mode="move",color=1,building=null,sel=null,selT=-1;
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.items&&ids.every(n=>d.items[n])&&d.read&&R[d.read])st=d}catch(e){}
+const clone=o=>JSON.parse(JSON.stringify(o));
+function push(){undo.push(clone(st));if(undo.length>60)undo.shift()}
+function draft(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const scale=()=>panel.clientWidth/W0;
+const els={};
+ids.forEach(n=>{const b=document.createElement("div");b.className="pic";b.dataset.n=n;b.innerHTML=`<img src="../img/${n}.jpg" alt=""><span class="no">${n}</span><span class="rz"></span>`;panel.appendChild(b);els[n]=b});
+function place(n){const[x,y,w,z]=st.items[n];const e=els[n].style;e.left=(x/W0*100)+"%";e.top=(y/H0*100)+"%";e.width=(w/W0*100)+"%";e.height=(w*ar(n)/H0*100)+"%";e.zIndex=z}
+const pin=n=>{const[x,y,w]=st.items[n];return[x+w/2,y+6]};
+function curve(p){let d=`M${p[0][0]},${p[0][1]}`;for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,e]=p[i];const len=Math.hypot(c-a,e-b),sag=Math.min(55,len*.12)*(i%2?1:-1);d+=` Q${(a+c)/2+sag*.3},${(b+e)/2+sag} ${c},${e}`}return d}
+function drawThreads(){
+  const vis=i=>true;
+  const all=st.threads.map((t,i)=>({...t,i})).filter(t=>vis(t.i)).concat(building&&building.ids.length?[{...building,i:-2}]:[]);
+  svg.innerHTML=all.map(t=>{if(!t.ids.length)return"";const p=t.ids.map(pin);const on=t.i===selT||t.i===-2;const path=p.length>1?curve(p):"";const s=on?12:9;
+    return `<g>${path?`<path class="v" d="${path}" stroke="${t.c}" stroke-width="${on?4:2.4}" stroke-dasharray="${t.i===-2?"8 5":"none"}"/>`:""}${p.map(q=>`<rect x="${q[0]-s/2}" y="${q[1]-s/2}" width="${s}" height="${s}" fill="${t.c}"/>`).join("")}${path&&t.i>=0?`<path class="hit" data-t="${t.i}" d="${path}"/>`:""}</g>`}).join("");
+  Object.values(els).forEach(e=>e.classList.remove("inthread"));
+  const act=building||(selT>=0?st.threads[selT]:null);
+  if(act){panel.style.setProperty("--tc",act.c);act.ids.forEach(n=>els[n]&&els[n].classList.add("inthread"))}
+  const stepIds=path?new Set(GP[path.k][path.i][1]):null;
+  ids.forEach(n=>els[n].classList.toggle("dim",!!stepIds&&!stepIds.has(n)));
+  $("tnone").hidden=st.threads.length>0;
+  $("tlist").innerHTML=st.threads.map((t,i)=>`<li><i style="background:${t.c}"></i><span>${esc(t.name||("thread "+(i+1)))} · ${t.ids.length}</span><button type="button" data-sel="${i}">${i===selT?"deselect":"select"}</button><button type="button" data-del="${i}">delete</button></li>`).join("");
+  fitParent();
+}
+function drawSlips(){
+  panel.querySelectorAll(".slip").forEach(s=>s.remove());
+  st.slips.forEach((s,i)=>{const d=document.createElement("div");d.className="slip";d.dataset.s=i;d.style.left=(s.x/W0*100)+"%";d.style.top=(s.y/H0*100)+"%";d.style.setProperty("--sc",s.c||"#888");
+    if(s.edit){const inp=document.createElement("input");inp.type="text";inp.value=s.t||"";inp.maxLength=80;inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur();e.stopPropagation()});inp.addEventListener("blur",()=>{const v=inp.value.trim();delete s.edit;if(!v)st.slips.splice(i,1);else s.t=v;draft();drawSlips()});d.appendChild(inp);setTimeout(()=>inp.focus(),0)}
+    else{d.appendChild(document.createTextNode(s.t||""));const x=document.createElement("button");x.className="x";x.type="button";x.textContent="×";x.addEventListener("pointerdown",e=>e.stopPropagation());x.addEventListener("click",()=>{push();st.slips.splice(i,1);draft();drawSlips()});d.appendChild(x)}
+    panel.appendChild(d)});
+}
+function renderAll(){ids.forEach(place);drawThreads();drawSlips();info();drawReads()}
+function info(){const t=$("info");if(!sel){t.innerHTML='<span class="m">Click an image to see it large. Drag to move; drag the corner square to resize. Double-click a note to edit it.</span>';return}
+  const[ti,cr,tm,ln]=D[sel];t.innerHTML=`<b>${sel}</b> <span class="t">${esc(ti)||'<span class="m">[no title]</span>'}</span><br>${cr?esc(cr)+'<br>':''}${tm?esc(tm)+'<br>':''}<a href="${esc(ln)}" target="_blank" rel="noopener">source</a>`;fitParent()}
+const topZ=()=>Math.max(...Object.values(st.items).map(v=>v[3]))+1;
+function setTip(){$("tip").textContent=building?`threading: ${building.ids.length} images`:{move:"",thread:"click images in turn, then finish thread",slip:"click the panel to pin a note"}[mode]}
+function setMode(m){if(building&&m!=="thread")building=null;mode=m;document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));panel.classList.toggle("slipmode",m==="slip");
+  if(m==="thread"&&!building)building={c:COL[color],ids:[],name:""};$("done").hidden=m!=="thread";$("cancel").hidden=m!=="thread";drawThreads();setTip()}
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+$("swatches").innerHTML=COL.map((c,i)=>`<button type="button" class="sw" data-c="${i}" style="background:${c}" aria-label="colour ${i+1}" aria-pressed="${i===color}"></button>`).join("");
+$("swatches").addEventListener("click",e=>{const b=e.target.closest(".sw");if(!b)return;color=Number(b.dataset.c);document.querySelectorAll(".sw").forEach(s=>s.setAttribute("aria-pressed",String(s===b)));if(building){building.c=COL[color];drawThreads()}else if(selT>=0){push();st.threads[selT].c=COL[color];draft();drawThreads()}});
+$("done").onclick=()=>{if(building&&building.ids.length>1){push();st.threads.push({c:building.c,ids:building.ids,name:`thread ${st.threads.length+1}`});draft()}building=null;setMode("move")};
+$("cancel").onclick=()=>{building=null;setMode("move")};
+function openPop(n,e){const[ti,cr,tm,ln]=D[n];const p=$("pop");
+  $("pB").innerHTML=`<img src="../img/${n}.jpg" alt=""><b>${n}</b> <span class="pt">${esc(ti)||'<span class="pm">[no title]</span>'}</span><br>${cr?esc(cr)+'<br>':''}${tm?esc(tm)+'<br>':''}<a href="${esc(ln)}" target="_blank" rel="noopener">source</a>`;
+  const img=p.querySelector("img");
+  const place=()=>{const r=panel.getBoundingClientRect(),L=r.left+scrollX,T=r.top+scrollY,PW=r.width,PH=r.height;
+    const iw=img.naturalWidth||S[n][0],ih=img.naturalHeight||S[n][1];
+    const maxW=Math.min(640,PW-60),maxH=Math.min(560,PH-150);
+    const k=Math.min(maxW/iw,maxH/ih);const dw=Math.round(iw*k),dh=Math.round(ih*k);
+    img.style.width=dw+"px";img.style.height=dh+"px";p.style.width=Math.max(dw,220)+"px";
+    p.style.display="block";const pw=p.offsetWidth,ph=p.offsetHeight;
+    let x=e.pageX+18;if(x+pw>L+PW-10)x=e.pageX-pw-18;x=Math.max(L+10,Math.min(x,L+PW-pw-10));
+    let y=e.pageY-ph/2;y=Math.max(T+10,Math.min(y,T+PH-ph-10));
+    p.style.left=x+"px";p.style.top=y+"px";fitParent()};
+  if(img.complete&&img.naturalWidth)place();else{img.onload=place;place()}}
+function closePop(){$("pop").style.display="none"}
+$("pX").onclick=closePop;
+$("undo").onclick=()=>{const p=undo.pop();if(p){st=p;building=null;selT=-1;draft();renderAll()}};
+$("reset").onclick=()=>arrange(st.read||FIRST);
+$("scatter").onclick=()=>{push();let s=Date.now()%2147483647||7;const r=()=>(s=s*16807%2147483647)/2147483647;ids.forEach((n,i)=>{const w=st.items[n][2];st.items[n]=[40+r()*(W0-80-w),40+r()*(H0-80-w*ar(n)),w,i+1]});draft();renderAll()};
+$("clearT").onclick=()=>{if(!st.threads.length)return;push();st.threads=[];selT=-1;draft();drawThreads()};
+/* panels: a constellation, not a classification */
+const TRAY_Y=1000,TRAY_W=52;
+function poseLayout(seq){const L=[],n=seq.length,per=Math.ceil(n/3);seq.forEach((id,j)=>{const row=Math.floor(j/per),col=j%per,x0=row%2?(per-1-col):col;const w=118;L.push([id,40+x0*(1520/per)+(row%2?30:0),50+row*300+Math.sin(col/per*Math.PI*2)*30,w])});return L}
+function arrange(key){
+  const[title,lay0,th]=R[key];push();
+  const lay=lay0||poseLayout(th[0][2]);
+  const items={};let z=1;const on=new Set();
+  lay.forEach(([id,x,y,w])=>{items[id]=[x,y,w,z++];on.add(id)});
+  let tx=30;ids.filter(n=>!on.has(n)).forEach(n=>{items[n]=[tx,TRAY_Y,TRAY_W,z++];tx+=TRAY_W+10});
+  st.items=items;st.slips=[];document.querySelector(".tray").style.display=on.size<ids.length?"":"none";
+  st.threads=[];
+  st.read=key;selT=-1;path=GP[key]?{k:key,i:0}:null;draft();renderAll();drawGuide();
+}
+function drawGuide(){$("kw").textContent=K[st.read]||"";
+  const g=GP[st.read],on=!!path;$("gp").style.display=g?"":"none";
+  ["gN","gPrev","gNext","gAll"].forEach(i=>$(i).hidden=!on);$("gStart").hidden=on;
+  $("gT").textContent=on?GP[path.k][path.i][0]:"";
+  setText((DATA.X||{})[st.read]||"");
+  if(on){$("gN").textContent="part "+(path.i+1)+" of "+GP[path.k].length;$("gPrev").disabled=path.i===0;$("gNext").disabled=path.i===GP[path.k].length-1}
+  fitParent()}
+function goStep(i){if(!path)return;path.i=Math.max(0,Math.min(GP[path.k].length-1,i));drawThreads();drawGuide()}
+$("gPrev").onclick=()=>goStep(path.i-1);$("gNext").onclick=()=>goStep(path.i+1);
+$("gAll").onclick=()=>{path=null;drawThreads();drawGuide()};
+$("gStart").onclick=()=>{if(GP[st.read]){path={k:st.read,i:0};drawThreads();drawGuide()}};
+function drawReads(){$("reads").innerHTML=Object.keys(R).map(k=>`<button type="button" data-read="${k}" aria-pressed="${st.read===k}">${esc(R[k][0])}</button>`).join("")}
+$("reads").addEventListener("click",e=>{const b=e.target.closest("[data-read]");if(b)arrange(b.dataset.read)});
+$("tlist").addEventListener("click",e=>{const s=e.target.closest("[data-sel]"),d=e.target.closest("[data-del]");if(s){const i=Number(s.dataset.sel);selT=selT===i?-1:i;drawThreads()}if(d){push();st.threads.splice(Number(d.dataset.del),1);selT=-1;draft();drawThreads()}});
+svg.addEventListener("click",e=>{const h=e.target.closest(".hit");if(h){const i=Number(h.dataset.t);selT=selT===i?-1:i;drawThreads()}});
+let drag=null;
+panel.addEventListener("pointerdown",e=>{
+  const slip=e.target.closest(".slip");
+  if(slip&&mode!=="thread"&&!e.target.closest("input")){const i=Number(slip.dataset.s);const s=st.slips[i];drag={k:"slip",i,sx:e.clientX,sy:e.clientY,x0:s.x,y0:s.y,moved:false,el:slip};slip.setPointerCapture(e.pointerId);return}
+  const pic=e.target.closest(".pic");
+  if(mode==="slip"&&!slip){const r=panel.getBoundingClientRect(),k=scale();push();st.slips.push({x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,t:"",c:COL[color],edit:true});drawSlips();return}
+  if(!pic){if(mode==="move"){sel=null;document.querySelectorAll(".pic.sel").forEach(p=>p.classList.remove("sel"));info()}return}
+  const n=pic.dataset.n;
+  if(mode==="thread"){if(building){const last=building.ids[building.ids.length-1];if(last!==n)building.ids.push(n);drawThreads();setTip()}return}
+  const it=st.items[n];drag={k:e.target.classList.contains("rz")?"rz":"mv",n,sx:e.clientX,sy:e.clientY,x0:it[0],y0:it[1],w0:it[2],moved:false};
+  pic.setPointerCapture(e.pointerId);
+  sel=n;document.querySelectorAll(".pic.sel").forEach(p=>p.classList.remove("sel"));pic.classList.add("sel");info();
+});
+panel.addEventListener("pointermove",e=>{if(!drag)return;const k=scale(),dx=(e.clientX-drag.sx)/k,dy=(e.clientY-drag.sy)/k;
+  if(!drag.moved&&Math.hypot(dx,dy)<3)return;
+  if(!drag.moved){drag.moved=true;push();if(drag.n){st.items[drag.n][3]=topZ();els[drag.n].classList.add("drag")}}
+  if(drag.k==="slip"){const s=st.slips[drag.i];s.x=drag.x0+dx;s.y=drag.y0+dy;drag.el.style.left=(s.x/W0*100)+"%";drag.el.style.top=(s.y/H0*100)+"%";return}
+  const it=st.items[drag.n];
+  if(drag.k==="rz"){it[2]=Math.max(40,Math.min(900,drag.w0+dx))}else{it[0]=Math.max(-it[2]*.5,Math.min(W0-it[2]*.5,drag.x0+dx));it[1]=Math.max(-20,Math.min(H0-30,drag.y0+dy))}
+  place(drag.n);drawThreads();
+});
+const endDrag=e=>{if(!drag)return;if(!drag.moved&&drag.k==="mv"&&mode==="move"&&e&&e.type==="pointerup")openPop(drag.n,e);if(drag.n)els[drag.n].classList.remove("drag");if(drag.moved)draft();drag=null};
+panel.addEventListener("pointerup",endDrag);panel.addEventListener("pointercancel",endDrag);
+panel.addEventListener("dblclick",e=>{const slip=e.target.closest(".slip");if(slip){const s=st.slips[Number(slip.dataset.s)];s.edit=true;drawSlips()}});
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"){e.preventDefault();$("undo").click()}
+  if(MODE!=="tour"&&path&&e.key==="ArrowRight")goStep(path.i+1);if(MODE!=="tour"&&path&&e.key==="ArrowLeft")goStep(path.i-1);
+  if(e.key==="Escape"){if($("pop").style.display==="block")closePop();else if(building){building=null;setMode("move")}}
+
+  if(e.key==="Enter"&&building)$("done").click();
+  if((e.key==="Delete"||e.key==="Backspace")&&selT>=0){push();st.threads.splice(selT,1);selT=-1;draft();drawThreads()}});
+let PAGES=[],PI=0,TXT="";
+function setText(t){if(t!==TXT){TXT=t;paginate()}}
+function paginate(){const gx=$("gX"),pg=$("pgr");PAGES=[TXT];PI=0;
+  const side=document.querySelector(".row2 .side");
+  if(side&&TXT){const maxH=parseFloat(side.style.maxHeight)||0;
+    if(maxH){gx.textContent="";pg.hidden=false;const rest=side.scrollHeight-gx.offsetHeight;const avail=maxH-rest-6;
+      const sents=TXT.match(/[^.;:!?]+[.;:!?]+["”’)]*\s*|[^.;:!?]+$/g)||[TXT];PAGES=[];let cur="";
+      for(const sn of sents){gx.textContent=cur+sn;if(gx.offsetHeight>avail&&cur){PAGES.push(cur.trim());cur=sn}else cur+=sn}
+      if(cur.trim())PAGES.push(cur.trim())}}
+  showPage()}
+function showPage(){const gx=$("gX");gx.textContent=PAGES[PI]||"";const many=PAGES.length>1;$("pgr").hidden=!many;
+  if(many){$("pN").textContent=(PI+1)+" / "+PAGES.length;$("pP").disabled=PI===0;$("pX2").disabled=PI===PAGES.length-1}}
+$("pP").onclick=()=>{if(PI>0){PI--;showPage()}};$("pX2").onclick=()=>{if(PI<PAGES.length-1){PI++;showPage()}};
+let VH=0;
+function layoutRead(){if(MODE==="tour"){const vh=VH||innerHeight;const side=innerWidth>760?320:0;const w=Math.max(320,Math.min(document.body.clientWidth-side,Math.max(300,vh-(window.parent!==window?275:16))*1600/1130));panel.style.width=w+"px";drawThreads();return}
+  if(MODE==="open"){const vh=VH||Math.min(innerHeight,900);const top=panel.getBoundingClientRect().top+scrollY;
+    const w=Math.max(360,Math.min(document.body.clientWidth,(vh-top-24)*1600/1130));panel.style.width=w+"px";drawThreads();return}
+  if(MODE!=="read")return;const row=document.querySelector(".row2");if(!row)return;
+  const vh=VH||Math.min(innerHeight,900);const top=row.getBoundingClientRect().top+scrollY;
+  const avH=Math.max(320,vh-top-24),avW=row.clientWidth-340-28;
+  const w=Math.max(360,Math.min(avW,avH*1600/1130));panel.style.width=w+"px";
+  row.querySelector(".side").style.maxHeight=(w*1130/1600)+"px";paginate();drawThreads()}
+addEventListener("message",e=>{if(e.data&&e.data.vh&&e.data.vh!==VH){VH=e.data.vh;layoutRead()}});
+addEventListener("resize",layoutRead);
+function fitParent(){try{if(window.parent!==window)window.parent.postMessage({atlasH:Math.ceil(document.body.getBoundingClientRect().height)+16,mode:MODE},"*")}catch(e){}}
+if(MODE==="open"||MODE==="tour"){document.querySelector("#reads").parentNode.style.display="none";document.querySelector(".kwb").style.display="none";document.querySelector(".under").style.display="none"}
+if(MODE==="read"){const row=document.createElement("div");row.className="row2";const side=document.createElement("div");side.className="side";
+  panel.parentNode.insertBefore(row,panel);side.appendChild($("gp"));side.appendChild(document.querySelector(".under"));row.appendChild(side);row.appendChild(panel)}
+new ResizeObserver(()=>{drawThreads()}).observe(panel);
+addEventListener("load",fitParent);
+st.threads=[];
+/* tour: walk the readings on the panel itself */
+if(MODE==="tour"){
+  const ZH={p0:"整个图集",p1:"I · 被遮蔽的眼睛",p2:"II · 望向不可见之物",p3:"III · 为不可见之物塑一个身体",p5:"IV · 后世"};
+  const ZK={p0:"蒙眼布 · 闭眼 · 凝视 · 为不可见之物塑身 · 死亡",p1:"蒙眼布 · 以手遮眼 · 正义 · 命运 · 丘比特 · 神圣之爱",p2:"抬头 · 星辰 · 掌纹 · 门 · 面纱 · 帘幕",p3:"雕塑家 · 雕像 · 密涅瓦 · 美德 · 死亡",p5:"一块图版，三种语言 · 丘比特的蒙眼布 · 神圣之爱的手"};
+  const ZS={p1:["蒙眼的正义女神，在中央。","被强加的蒙眼布：罪人、受刑者、命运女神。","主动闭上的眼睛：法官、神圣之爱。","丘比特也是盲目的。","盲目的尘世之爱跌落；神圣之爱遮住自己的眼睛。"],
+    p2:["视觉：老妇人为年轻女子看手相。","抬头看，读天象，读掌纹。","事物的意义。","所寻之物仍然隐藏。","只是看，并不够。"],
+    p3:["雕塑家在雕刻一个人像。","被造出来的图像。","美德、智慧与命运被赋予身体。","死亡被赋予身体。"],
+    p5:["一块图版，三种语言。","丘比特的蒙眼布一路传下去，直到神圣之爱遮住自己的眼睛。"]};
+  const RK=Object.keys(R).filter(k=>k!=="p0"),STEPS=[{k:"p0",i:-1}];
+  RK.forEach(k=>{STEPS.push({k,i:-1});(GP[k]||[]).forEach((_,i)=>STEPS.push({k,i}))});
+  document.body.classList.add("tour");$("gp").style.display="none";document.querySelectorAll("body>.bar").forEach(b=>b.style.display="none");
+  const css=document.createElement("style");css.textContent=`
+body.tour{display:flex;gap:20px;align-items:flex-end;justify-content:flex-start;margin:0}
+body.tour #panel{flex:none;margin:0}
+body.tour #gp,body.tour .under,body.tour>.bar{display:none!important}
+body.tour .pic{transition:left 1s cubic-bezier(.6,0,.2,1),top 1s cubic-bezier(.6,0,.2,1),width 1s cubic-bezier(.6,0,.2,1),height 1s cubic-bezier(.6,0,.2,1),opacity .45s}
+body.tour .pic.drag{transition:none}
+.zh{font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;color:#333}
+body.only-en .zh,body.tour .zh{display:none!important}body.only-zh .en{display:none!important}
+#tourc{width:300px;flex:none;display:grid;gap:10px;align-content:end;padding-bottom:4px}
+#tourc .tk{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#tourc .tr{font-weight:700;font-size:15px;line-height:1.3}#tourc .tr .zh{display:block;font-weight:600;margin-top:2px}
+#tourc .ts{font-size:20px;line-height:1.3;min-height:3.6em}#tourc .ts .zh{display:block;font-size:.86em;margin-top:.4em}
+#tourc .tw{font-size:12px;color:var(--mute);line-height:1.45}#tourc .tw .zh{display:block}
+#tourc .tn{display:flex;gap:8px;align-items:center}#tourc .tn button{width:34px;height:34px;padding:0;font-size:16px}#tourc .tn span{font-size:12px;color:var(--mute);margin-left:4px}
+#tourc .td{display:flex;gap:3px;flex-wrap:wrap}#tourc .td i{width:10px;height:4px;background:#ccc;display:block;cursor:pointer}#tourc .td i.on{background:#000}#tourc .td i.gap{margin-left:6px}
+@media(max-width:760px){body.tour{flex-direction:column;align-items:stretch}#tourc{width:auto}}`;document.head.appendChild(css);
+  const c=document.createElement("div");c.id="tourc";c.innerHTML=`<div class="tk" id="tK"></div><div class="tr" id="tR"></div><div class="ts" id="tS"></div><div class="tw" id="tW"></div><div class="tn"><button type="button" id="tP" aria-label="previous">‹</button><button type="button" id="tX" aria-label="next">›</button><span id="tN"></span></div><div class="td" id="tD"></div>`;
+  document.body.appendChild(c);
+  let T=-1;
+  function tourGo(n){n=Math.max(0,Math.min(STEPS.length-1,n));const a=STEPS[n],prev=T>=0?STEPS[T]:null;T=n;
+    if(!prev||prev.k!==a.k)arrange(a.k);
+    path=a.i>=0?{k:a.k,i:a.i}:null;drawThreads();
+    const ri=RK.indexOf(a.k);
+    $("tK").innerHTML=a.k==="p0"?'Atlas <span class="zh">图集</span>':`Reading ${ri+1} / ${RK.length} <span class="zh">读法</span>`;
+    $("tR").innerHTML=`<span class="en">${esc(R[a.k][0])}</span><span class="zh">${ZH[a.k]||""}</span>`;
+    $("tS").innerHTML=a.i<0?(a.k==="p0"?'':'<span class="en">The panel rearranged for this reading.</span><span class="zh">为这一种读法重新排列的图集。</span>')
+      :`<span class="en">${esc(GP[a.k][a.i][0])}</span><span class="zh">${(ZS[a.k]||[])[a.i]||""}</span>`;
+    $("tW").innerHTML=`<span class="en">${esc(K[a.k]||"")}</span><span class="zh">${ZK[a.k]||""}</span>`;
+    $("tN").textContent=(n+1)+" / "+STEPS.length;$("tP").disabled=n===0;$("tX").disabled=n===STEPS.length-1;
+    $("tD").innerHTML=STEPS.map((s,j)=>`<i data-j="${j}" class="${j===n?"on":""}${j>0&&s.i<0?" gap":""}" title="${esc(R[s.k][0])}"></i>`).join("");
+  }
+  $("tP").onclick=()=>tourGo(T-1);$("tX").onclick=()=>tourGo(T+1);
+  $("tD").addEventListener("click",e=>{const i=e.target.closest("[data-j]");if(i)tourGo(Number(i.dataset.j))});
+  window.__tour=d=>{const n=T+d;if(n<0||n>=STEPS.length)return false;tourGo(n);return true};
+  document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
+    const d=(e.key==="ArrowRight"||e.key==="PageDown"||(e.key===" "&&!e.shiftKey))?1:(e.key==="ArrowLeft"||e.key==="PageUp"||(e.key===" "&&e.shiftKey))?-1:0;
+    if(d&&window.__tour(d)){e.preventDefault();e.stopPropagation()}});
+  addEventListener("message",e=>{if(e.data&&e.data.lang){document.body.classList.remove("only-en","only-zh");if(e.data.lang!=="both")document.body.classList.add(e.data.lang)}});
+  st.read=null;
+  setTimeout(()=>{tourGo(0);layoutRead()},0);
+}
+if(!st.read){st.read=null;arrange(FIRST);undo=[]}else{path=GP[st.read]?{k:st.read,i:0}:null;renderAll()}drawGuide();setMode("move");layoutRead();
+}
+</script>
+</body>
+</html>
